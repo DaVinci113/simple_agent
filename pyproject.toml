@@ -1,7 +1,7 @@
 [project]
-name = "test-agent"
+name = "simple-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "Minimal coding agent with tool calling, step limit and human approval, written from scratch"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
