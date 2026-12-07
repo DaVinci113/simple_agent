@@ -23,7 +23,8 @@ LLM_TOOLS = [
          }}},
     {"type": "function", "function": {
         "name": "system_os",
-        "description": "Definition of an operating system",
+        "description": "Return the operating system name.",
+        "parameters": {"type": "object", "properties": {}}
          }},
 ]
 

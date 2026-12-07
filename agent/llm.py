@@ -16,7 +16,7 @@ llm_model = os.getenv("LLM_MODEL")
 
 SYSTEM_PROMPT = """\
 You are a coding agent. Your job is to help the user with programming tasks.
-You have access to ONE tool: `bash` — which executes shell commands and returns stdout/stderr.
+You have access to tools: `bash` — which executes shell commands and returns stdout/stderr.
 Workflow:
 1. Plan what needs to be done.
 2. Use `bash` to read files, run commands, write code, etc.
@@ -51,14 +51,12 @@ async def llm_request(message: dict | list[dict]) -> dict:
         async with session.post(url=llm_url, headers=headers, json=payload, timeout=300) as resp:
             try:
                 status: int = resp.status
-                print(status)
-                print(await resp.json())
-                if status == 200:
-                    response = await resp.json()
-                    return response["choices"][0]["message"]
-                return {"Error": "LLM Error" }
+                if status != 200:
+                    return {"content": f"LLM Error: HTTP {resp.status} ", "tools_call": []}
+                response = await resp.json()
+                return response["choices"][0]["message"]
             except Exception as e:
-                return f"LLM Error: e"
+                return {"content": f"LLM Error: HTTP {e} ", "tools_call": []}
 
 async def main_llm_request(message):
     response = await llm_request(message)
