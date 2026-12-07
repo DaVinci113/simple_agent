@@ -1,6 +1,5 @@
 import asyncio
 import os
-from asyncio import timeout
 
 import aiohttp
 
@@ -16,7 +15,7 @@ llm_model = os.getenv("LLM_MODEL")
 
 SYSTEM_PROMPT = """\
 You are a coding agent. Your job is to help the user with programming tasks.
-You have access to tools: `bash` — which executes shell commands and returns stdout/stderr.
+You have access to tools: `bash` — which executes shell commands and returns stdout/stderr, web_search, system_os.
 Workflow:
 1. Plan what needs to be done.
 2. Use `bash` to read files, run commands, write code, etc.
@@ -40,23 +39,23 @@ def create_payload(message) -> dict:
         "model": llm_model,
         "messages": message,
         "tools": LLM_TOOLS,
-        "tools_choice": "auto",
+        "tool_choice": "auto",
     }
     return payload
 
 async def llm_request(message: dict | list[dict]) -> dict:
     """Соединение и запрос в локальную ЛЛМ"""
     payload = create_payload(message)
-    async with aiohttp.ClientSession() as session:
-        async with session.post(url=llm_url, headers=headers, json=payload, timeout=300) as resp:
-            try:
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.post(url=llm_url, headers=headers, json=payload, timeout=300) as resp:
                 status: int = resp.status
                 if status != 200:
-                    return {"content": f"LLM Error: HTTP {resp.status} ", "tools_call": []}
+                    return {"content": f"LLM Error: HTTP {resp.status} ", "tool_calls": []}
                 response = await resp.json()
                 return response["choices"][0]["message"]
-            except Exception as e:
-                return {"content": f"LLM Error: HTTP {e} ", "tools_call": []}
+    except Exception as e:
+        return {"content": f"LLM Error: HTTP {e} ", "tool_calls": []}
 
 async def main_llm_request(message):
     response = await llm_request(message)
